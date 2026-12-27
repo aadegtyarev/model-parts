@@ -47,3 +47,7 @@ Body(material="bought_generic", made="bought", measured=False)
 - Проверка: `uv run python -m unittest discover -s tests -t .`
 
 Размеры собраны в проекте «Шарик» (`specs/architecture/parts.md`) на 26.12.2026.
+
+## Лицензия
+
+[Apache-2.0](LICENSE): детали можно вставлять в свои модели, в том числе закрытые. Часть соединений в `joints.py` переработана из Amagine3D, его лицензия — в [`licenses/`](licenses/Amagine3D-Apache-2.0.txt).
