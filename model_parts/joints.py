@@ -1,51 +1,51 @@
-"""Парные соединения печатных деталей: обе половины строятся из одних размеров.
+"""Joints of printed parts in pairs: both halves are built from the same sizes.
 
-Функция возвращает деталь и вырез под неё. Зазор на сторону (`gap`) задаёте вы: в
-проекте с agent3d берите не меньше `required_mm` из ответа `check`. Ось z, стык в z = 0.
-Соединение ставят на место одним и тем же сдвигом для всех тел:
+A function returns the part and the cut for it. The gap on a side (`gap`) is yours: in a
+project with agent3d take no less than `required_mm` from the answer of `check`. Axis z, the
+seam at z = 0. A joint is put in its place by the same shift for all its bodies:
 
     peg = pin(4, 6, gap=0.65)
     lid = lid + Pos(10, 10, 5) * peg.part
     box = box - Pos(10, 10, 5) * peg.cut
 
-Ни одно соединение пока не напечатано: распечатайте пробу, прежде чем верить размерам.
+No joint has been printed yet: print a test piece before you trust the sizes.
 
-По мотивам interface_recipes.py из Amagine3D (https://github.com/amagine-ai/Amagine3D,
-Copyright 2026 amagine-ai, Apache License 2.0, текст в licenses/); переписано короче, условия изменены.
+After interface_recipes.py of Amagine3D (https://github.com/amagine-ai/Amagine3D,
+Copyright 2026 amagine-ai, Apache License 2.0, text in licenses/); rewritten shorter, the conditions changed.
 """
 from typing import Any, NamedTuple
 
 from build123d import Align, Cylinder, Pos, RectangleRounded, extrude
 
 OVER = 1.0
-"""вырез выходит за деталь на столько, чтобы не оставить плёнку"""
+"""a cut goes beyond the part by so much, not to leave a film"""
 
 
 class Pair(NamedTuple):
     part: Any
-    """что прибавить к одной детали или напечатать отдельно"""
+    """what to add to one part or print by itself"""
     cut: Any
-    """что вычесть из другой"""
+    """what to subtract from the other"""
 
 
 class Button(NamedTuple):
     part: Any
-    """шляпка со стержнем: вставляют снаружи"""
+    """the cap with the stem: goes in from outside"""
     flange: Any
-    """кольцо, которое надевают на стержень изнутри и приклеивают"""
+    """the ring put on the stem from inside and glued"""
     cut: Any
-    """отверстие: вычесть из стенки"""
+    """the hole: subtract from the wall"""
 
 
 class ScrewBoss(NamedTuple):
     boss: Any
-    """стойка: прибавить к корпусу"""
+    """the boss: add to the housing"""
     pilot: Any
-    """глухое отверстие под резьбу: вычесть из корпуса вместе со стойкой"""
+    """the blind hole for the thread: subtract from the housing together with the boss"""
     through: Any
-    """проход винта: вычесть из крышки"""
+    """the passage of the screw: subtract from the cover"""
     screw_mm: float
-    """наибольшая длина винта под головкой: берите ближайшую меньшую из продажи"""
+    """the greatest length of the screw under its head: take the next shorter one on sale"""
 
 
 def _need(true, why):
@@ -54,27 +54,27 @@ def _need(true, why):
 
 
 def _rod(diameter, low, high):
-    _need(diameter > 0 and high > low, "диаметры и длины больше нуля")
+    _need(diameter > 0 and high > low, "diameters and lengths must be above zero")
     return Pos(0, 0, low) * Cylinder(diameter / 2, high - low,
                                      align=(Align.CENTER, Align.CENTER, Align.MIN))
 
 
 def _slab(width, depth, radius, low, high):
     _need(high > low and 0 < 2 * radius < min(width, depth),
-          "размеры больше нуля, радиус больше нуля и меньше половины стороны")
+          "sizes must be above zero, the radius above zero and below half a side")
     return Pos(0, 0, low) * extrude(RectangleRounded(width, depth, radius), amount=high - low)
 
 
 def pin(diameter, length, *, gap, end_gap=0.5):
-    """Штифт вверх от z = 0 и глухое гнездо, глубже штифта на end_gap."""
-    _need(min(gap, end_gap) >= 0, "зазор не меньше нуля")
+    """A pin up from z = 0 and a blind socket, deeper than the pin by end_gap."""
+    _need(min(gap, end_gap) >= 0, "the gap must not be below zero")
     return Pair(_rod(diameter, 0, length), _rod(diameter + 2 * gap, -OVER, length + end_gap))
 
 
 def collar(width, depth, radius, height, *, wall, gap, end_gap=0.5):
-    """Бортик крышки, полый, и гнездо под него. Размеры — снаружи бортика."""
-    _need(min(gap, end_gap) >= 0, "зазор не меньше нуля")
-    _need(0 < wall < radius, "радиус угла больше стенки, иначе внутри острый угол")
+    """The hollow collar of a lid and the socket for it. Sizes are outside the collar."""
+    _need(min(gap, end_gap) >= 0, "the gap must not be below zero")
+    _need(0 < wall < radius, "the corner radius must exceed the wall, or the corner inside is sharp")
     ring = _slab(width, depth, radius, 0, height) - _slab(
         width - 2 * wall, depth - 2 * wall, radius - wall, -OVER, height + OVER)
     return Pair(ring, _slab(width + 2 * gap, depth + 2 * gap, radius + gap,
@@ -82,27 +82,28 @@ def collar(width, depth, radius, height, *, wall, gap, end_gap=0.5):
 
 
 def insert(width, depth, radius, thickness, *, gap, end_gap=0.0, proud=0.0):
-    """Вкладыш (окно, накладка) и карман под него.
+    """An insert (window, cover plate) and the pocket for it.
 
-    Поверхность кармана — z = 0, дно ниже; proud — на сколько вкладыш выступает.
+    The face of the pocket is z = 0, the floor below; proud: how far the insert stands out.
     """
-    _need(min(gap, end_gap) >= 0, "зазор не меньше нуля")
-    _need(proud < thickness, "вкладыш весь снаружи: proud меньше толщины")
+    _need(min(gap, end_gap) >= 0, "the gap must not be below zero")
+    _need(proud < thickness, "the insert is all outside: proud must be below the thickness")
     floor = proud - thickness
     return Pair(_slab(width, depth, radius, floor, proud),
                 _slab(width + 2 * gap, depth + 2 * gap, radius + gap, floor - end_gap, OVER))
 
 
 def button(cap, stem, flange, *, wall, travel, gap, glue_gap=0.1):
-    """Кнопка, которая не выпадает: шляпка со стержнем, кольцо на клей и отверстие в стенке.
+    """A button that does not fall out: a cap with a stem, a ring to glue on and the hole in the wall.
 
-    cap и flange — (Ø, толщина), stem — Ø. Стенка от z = 0 до wall, шляпка сверху; кнопка
-    нарисована отпущенной: кольцо упёрто в стенку снизу. Нажатая уходит вниз на travel.
-    glue_gap — зазор на сторону под клей между стержнем и кольцом. Печатают шляпкой на стол.
+    cap and flange are (diameter, thickness), stem is a diameter. The wall is from z = 0 to
+    wall, the cap above; the button is drawn released: the ring rests against the wall from
+    below. Pressed, it goes down by travel. glue_gap is the gap on a side for glue between
+    stem and ring. Print it with the cap on the bed.
     """
     hole = stem + 2 * gap
-    _need(min(gap, glue_gap) >= 0 and travel > 0, "зазоры не меньше нуля, ход больше нуля")
-    _need(min(cap[0], flange[0]) > hole, "шляпка и кольцо шире отверстия, иначе кнопка выпадет")
+    _need(min(gap, glue_gap) >= 0 and travel > 0, "gaps must not be below zero, travel must be above zero")
+    _need(min(cap[0], flange[0]) > hole, "cap and ring must be wider than the hole, or the button falls out")
     top = wall + travel
     return Button(_rod(stem, -flange[1], top) + _rod(cap[0], top, top + cap[1]),
                   _rod(flange[0], -flange[1], 0) - _rod(stem + 2 * glue_gap, -flange[1] - OVER, OVER),
@@ -110,35 +111,36 @@ def button(cap, stem, flange, *, wall, travel, gap, glue_gap=0.1):
 
 
 def hinge_pin(diameter, span, *, gap, end_gap=0.3, head=None):
-    """Ось петли и одно отверстие на все проушины. head — (Ø, толщина) шляпки.
+    """The pin of a hinge and one hole for all its knuckles. head is (diameter, thickness).
 
-    Проушины занимают z от 0 до span; ось с шляпкой сверху короче их на end_gap снизу.
-    От выпадения вверх ось ничто не держит: закройте шляпку соседней деталью или приклейте.
+    The knuckles take z from 0 to span; the pin, head on top, is shorter by end_gap below.
+    Nothing keeps the pin from leaving upwards: cover the head with a neighbour or glue it.
     """
     head = head or (1.7 * diameter, 1.2)
-    _need(gap >= 0 and 0 <= end_gap < span, "зазоры не меньше нуля, ось не короче нуля")
-    _need(head[0] > diameter + 2 * gap, "шляпка шире отверстия, иначе ось провалится")
+    _need(gap >= 0 and 0 <= end_gap < span, "gaps must not be below zero, nor the pin shorter than zero")
+    _need(head[0] > diameter + 2 * gap, "the head must be wider than the hole, or the pin falls through")
     return Pair(_rod(diameter, end_gap, span) + _rod(head[0], span, span + head[1]),
                 _rod(diameter + 2 * gap, -OVER, span + OVER))
 
 
 def screw_boss(cover, *, screw=3.0, through=3.4, pilot=2.6, boss=7.5, grip=6.0, tip=0.8,
                bottom=1.2, head=None):
-    """Стойка под саморез по пластику и проход в крышке.
+    """A boss for a self-tapping screw into plastic and the passage in the cover.
 
-    Стык в z = 0: крышка толщиной cover сверху, стойка вниз. grip — резьба в стойке, tip —
-    пустота под концом винта, bottom — дно стойки. head — (Ø, глубина) утопления головки.
-    Размеры по умолчанию — для M3, приняты нами без источника: отверстие подбирают под винт
-    и пластик. Для другого винта задайте все четыре: screw, through, pilot, boss.
+    The seam is at z = 0: a cover of thickness cover above, the boss below. grip is the thread
+    in the boss, tip the space under the end of the screw, bottom the floor of the boss. head
+    is (diameter, depth) of the countersink for the head. The default sizes are for M3 and
+    assumed by us without a source: the hole is fitted to the screw and the plastic. For
+    another screw give all four: screw, through, pilot, boss.
     """
-    _need(pilot < screw < through < boss, "нужно pilot < screw < through < boss")
-    _need(grip > 0 and min(tip, bottom) >= 0, "резьба больше нуля, tip и bottom не меньше нуля")
-    _need(boss - pilot >= screw, "стенка стойки тоньше половины винта")
+    _need(pilot < screw < through < boss, "pilot < screw < through < boss is needed")
+    _need(grip > 0 and min(tip, bottom) >= 0, "grip must be above zero, tip and bottom not below zero")
+    _need(boss - pilot >= screw, "the wall of the boss is thinner than half the screw")
     sunk = head[1] if head else 0.0
-    _need(0 <= sunk < cover, "под головкой не осталось крышки")
+    _need(0 <= sunk < cover, "no cover is left under the head")
     hole = _rod(through, -OVER, cover + OVER)
     if head:
-        _need(head[0] > through, "утопление шире прохода")
+        _need(head[0] > through, "the countersink must be wider than the passage")
         hole += _rod(head[0], cover - sunk, cover + OVER)
     deep = grip + tip
     return ScrewBoss(_rod(boss, -deep - bottom, 0), _rod(pilot, -deep, OVER), hole,

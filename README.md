@@ -1,10 +1,10 @@
 # model-parts
 
-Покупные детали для 3D-моделей на [build123d](https://github.com/gumyr/build123d): платы, питание, разъёмы, приводы. Одна деталь — одна функция, которая возвращает тело. Размеры в миллиметрах.
+Bought parts for 3D models in [build123d](https://github.com/gumyr/build123d): boards, power, connectors, drives. One part is one function that returns a body. Sizes in millimetres.
 
 ```sh
 uv add "model-parts @ git+https://github.com/aadegtyarev/model-parts"
-uv run python -m pydoc model_parts.boards   # что есть и откуда размеры
+uv run python -m pydoc model_parts.boards   # what there is and where the sizes come from
 ```
 
 ```python
@@ -12,43 +12,43 @@ from model_parts.boards import uno_q
 from model_parts.connectors import xh_pair
 ```
 
-Крепёж и подшипники здесь не повторяются: они есть в [bd_warehouse](https://github.com/gumyr/bd_warehouse).
+Fasteners and bearings are not repeated here: [bd_warehouse](https://github.com/gumyr/bd_warehouse) has them.
 
-## Соединения печатных деталей
+## Joints of printed parts
 
-`model_parts.joints` строит обе половины соединения из одних размеров, чтобы зазор не забыли с одной стороны: штифт с гнездом, бортик крышки, вкладыш с карманом, кнопка, ось петли, стойка под саморез.
+`model_parts.joints` builds both halves of a joint from the same sizes, so that the gap is not forgotten on one side: a pin with its socket, the collar of a lid, an insert with its pocket, a button, a hinge pin, a boss for a self-tapping screw.
 
 ```python
 from build123d import Pos
 from model_parts.joints import pin
 
-# lid и box — ваши детали
-peg = pin(4, 6, gap=0.65)         # Ø4, длина 6, зазор 0,65 на сторону
+# lid and box are your parts
+peg = pin(4, 6, gap=0.65)         # 4 across, 6 long, a gap of 0.65 on a side
 lid = lid + Pos(10, 10, 5) * peg.part
 box = box - Pos(10, 10, 5) * peg.cut
 ```
 
-Зазор берите не меньше `required_mm` из ответа `agent3d check`: для двух деталей из PETG размером 40×30 мм он 0,62. **Соединения ещё не печатали:** начните с пробы. Идея и часть размеров взяты из [Amagine3D](https://github.com/amagine-ai/Amagine3D) (Apache 2.0).
+Take a gap no smaller than `required_mm` in the answer of `agent3d check`: for two PETG parts of 40 x 30 mm it is 0.62. **The joints have not been printed yet:** begin with a test piece. The idea and some of the sizes are from [Amagine3D](https://github.com/amagine-ai/Amagine3D) (Apache 2.0).
 
-## Насколько верить размерам
+## How far to trust the sizes
 
-Описание детали начинается с надёжности: `[обмер]`, `[паспорт]`, `[чертёж продавца]`, `[типовой модуль]` или `[принято]`. Что они значат, сказано в `model_parts/__init__.py`. **Ни одна деталь пока не измерена**, поэтому в [agent3d](https://github.com/aadegtyarev/agent3d) объявляйте их так:
+The description of a part begins with its reliability: `[measured]`, `[datasheet]`, `[seller's drawing]`, `[common module]` or `[assumed]`. `model_parts/__init__.py` says what they mean. **No part has been measured yet**, so in [agent3d](https://github.com/aadegtyarev/agent3d) declare them like this:
 
 ```python
-Body(material="bought_generic", made="bought", measured=False)
+Body(material="bought_generic", made="bought", measured=False, source="model-parts: a seller's drawing")
 ```
 
-Тогда проверка возьмёт запас на неизвестный размер.
+The check then allows for the unknown size.
 
-## Как добавить или уточнить деталь
+## Adding or correcting a part
 
-- Функция без обязательных аргументов, ось и ноль описаны: платы лежат, низ платы z = 0, детали сверху.
-- В описании: надёжность, источник, что принято и что не нарисовано. Неизвестный размер не выдумывайте: берите с запасом и пишите «принято».
-- Измерили купленную деталь — поправьте размер и поставьте `[обмер]` с датой.
-- Проверка: `uv run python -m unittest discover -s tests -t .`
+- A function without required arguments, with its axis and zero described: boards lie flat, the underside of the board at z = 0, components on top.
+- In the description: reliability, source, what is assumed and what is not drawn. Do not invent an unknown size: take it with room to spare and write "assumed".
+- You measured a bought part: correct the size and write `[measured]` with the date.
+- Check: `uv run python -m unittest discover -s tests -t .`
 
-Размеры собраны 26.12.2026.
+The sizes were collected on 26.12.2026.
 
-## Лицензия
+## Licence
 
-[Apache-2.0](LICENSE): детали можно вставлять в свои модели, в том числе закрытые. Часть соединений в `joints.py` переработана из Amagine3D, его лицензия — в [`licenses/`](licenses/Amagine3D-Apache-2.0.txt).
+Copyright 2026 Degtyarev Alexandr. [Apache-2.0](LICENSE): the parts may go into your models, closed ones included. Some of the joints in `joints.py` are adapted from Amagine3D, its licence is in [`licenses/`](licenses/Amagine3D-Apache-2.0.txt).

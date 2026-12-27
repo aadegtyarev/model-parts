@@ -3,7 +3,7 @@ import unittest
 
 import model_parts
 
-LEVELS = ("[обмер]", "[паспорт]", "[чертёж продавца]", "[типовой модуль]", "[принято]")
+LEVELS = ("[measured]", "[datasheet]", "[seller's drawing]", "[common module]", "[assumed]")
 ARGUMENTS = {"xh_pair": (2,)}
 
 

@@ -9,7 +9,7 @@ BLOCK = Box(60, 60, 60)
 
 class Joints(unittest.TestCase):
     def fits(self, pair, block, gap, z):
-        """Деталь одна, не врезается, а сбоку до стенки ровно gap (сечение на высоте z)."""
+        """One part, no clash, and exactly gap to the wall at the side (section at height z)."""
         self.assertEqual((len(pair.part.solids()), pair.part.is_valid), (1, True))
         rest = block - pair.cut
         self.assertAlmostEqual((pair.part & rest).volume if pair.part & rest else 0, 0, places=6)
@@ -32,15 +32,15 @@ class Joints(unittest.TestCase):
         def meets(one, other, up=0.0):
             common = Pos(0, 0, up) * one & other
             return bool(common) and common.volume > 1e-6
-        self.assertFalse(any(meets(press.part, wall, up) for up in (0, 0.5, 1, 2, 3)))  # снаружи
-        self.assertFalse(any(meets(press.flange, press.part, up) for up in (0, -0.5, -1)))  # изнутри
-        self.assertTrue(meets(press.flange, wall, 0.1))  # кольцо не пускает наружу
-        self.assertFalse(meets(press.part, wall, -0.8))  # ход
+        self.assertFalse(any(meets(press.part, wall, up) for up in (0, 0.5, 1, 2, 3)))  # from outside
+        self.assertFalse(any(meets(press.flange, press.part, up) for up in (0, -0.5, -1)))  # from inside
+        self.assertTrue(meets(press.flange, wall, 0.1))  # the ring keeps it in
+        self.assertFalse(meets(press.part, wall, -0.8))  # the travel
         self.assertTrue(meets(press.part, wall, -0.9))
 
     def test_a_screw_boss(self):
         one = joints.screw_boss(3, head=(6.5, 1))
-        self.assertAlmostEqual(one.screw_mm, 8)  # 2 крышки под головкой и 6 резьбы
+        self.assertAlmostEqual(one.screw_mm, 8)  # 2 of the cover under the head and 6 of thread
         body = one.boss - one.pilot
         self.assertEqual(len(body.solids()), 1)
         box = body.bounding_box()

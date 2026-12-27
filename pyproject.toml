@@ -1,7 +1,8 @@
 [project]
 name = "model-parts"
 version = "0.1.0"
-description = "Покупные детали для 3D-моделей на build123d"
+description = "Bought parts for 3D models in build123d"
+authors = [{ name = "Degtyarev Alexandr", email = "adegtyarev.ap@gmail.com" }]
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "licenses/*"]
