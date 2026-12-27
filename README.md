@@ -22,12 +22,13 @@ from model_parts.connectors import xh_pair
 from build123d import Pos
 from model_parts.joints import pin
 
-peg = pin(4, 6, gap=0.4)          # Ø4, длина 6, зазор 0,4 на сторону
+# lid и box — ваши детали
+peg = pin(4, 6, gap=0.65)         # Ø4, длина 6, зазор 0,65 на сторону
 lid = lid + Pos(10, 10, 5) * peg.part
 box = box - Pos(10, 10, 5) * peg.cut
 ```
 
-Зазор берите не меньше `required_mm` из ответа `agent3d check`. **Соединения ещё не печатали:** начните с пробы. Идея и часть размеров взяты из [Amagine3D](https://github.com/amagine-ai/Amagine3D) (Apache 2.0).
+Зазор берите не меньше `required_mm` из ответа `agent3d check`: для двух деталей из PETG размером 40×30 мм он 0,62. **Соединения ещё не печатали:** начните с пробы. Идея и часть размеров взяты из [Amagine3D](https://github.com/amagine-ai/Amagine3D) (Apache 2.0).
 
 ## Насколько верить размерам
 
@@ -46,7 +47,7 @@ Body(material="bought_generic", made="bought", measured=False)
 - Измерили купленную деталь — поправьте размер и поставьте `[обмер]` с датой.
 - Проверка: `uv run python -m unittest discover -s tests -t .`
 
-Размеры собраны в проекте «Шарик» (`specs/architecture/parts.md`) на 26.12.2026.
+Размеры собраны 26.12.2026.
 
 ## Лицензия
 

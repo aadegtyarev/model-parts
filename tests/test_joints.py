@@ -25,12 +25,18 @@ class Joints(unittest.TestCase):
         self.fits(joints.button((8, 1.5), 4, (7, 1), wall=2, travel=0.8, gap=0.2), wall, 0.2, 1)
         self.fits(joints.hinge_pin(3, 20, gap=0.2), Pos(0, 0, 10) * Box(60, 60, 20), 0.2, 10)
 
-    def test_a_button_goes_down_by_its_travel_and_does_not_fall_out(self):
+    def test_a_button_can_be_put_in_and_then_stays(self):
         press = joints.button((8, 1.5), 4, (7, 1), wall=2, travel=0.8, gap=0.2)
         wall = Pos(0, 0, 1) * Box(60, 60, 2) - press.cut
-        for way, met in ((-0.8, False), (-0.9, True), (0.1, True)):
-            common = Pos(0, 0, way) * press.part & wall
-            self.assertEqual(bool(common) and common.volume > 1e-6, met, way)
+
+        def meets(one, other, up=0.0):
+            common = Pos(0, 0, up) * one & other
+            return bool(common) and common.volume > 1e-6
+        self.assertFalse(any(meets(press.part, wall, up) for up in (0, 0.5, 1, 2, 3)))  # снаружи
+        self.assertFalse(any(meets(press.flange, press.part, up) for up in (0, -0.5, -1)))  # изнутри
+        self.assertTrue(meets(press.flange, wall, 0.1))  # кольцо не пускает наружу
+        self.assertFalse(meets(press.part, wall, -0.8))  # ход
+        self.assertTrue(meets(press.part, wall, -0.9))
 
     def test_a_screw_boss(self):
         one = joints.screw_boss(3, head=(6.5, 1))
@@ -50,7 +56,17 @@ class Joints(unittest.TestCase):
                      lambda: joints.screw_boss(1, head=(6, 1)),
                      lambda: joints.collar(40, 30, 2, 5, wall=2, gap=0.3),
                      lambda: joints.insert(20, 10, 2, 2, gap=0.2, proud=2),
-                     lambda: joints.pin(4, 6, gap=-0.1)):
+                     lambda: joints.pin(4, 6, gap=-0.1),
+                     lambda: joints.pin(0, 6, gap=0.4),
+                     lambda: joints.pin(4, 0, gap=0.4),
+                     lambda: joints.button((8, 1), 0, (7, 1), wall=2, travel=1, gap=0.2),
+                     lambda: joints.button((8, 1), 4, (7, 0), wall=2, travel=1, gap=0.2),
+                     lambda: joints.hinge_pin(3, 20, gap=0.2, head=(6, 0)),
+                     lambda: joints.collar(40, 30, 4, -5, wall=2, gap=0.3),
+                     lambda: joints.insert(20, 10, 0, 2, gap=0.25),
+                     lambda: joints.screw_boss(3, pilot=0),
+                     lambda: joints.screw_boss(3, bottom=-2),
+                     lambda: joints.screw_boss(3, grip=0)):
             with self.assertRaises(ValueError):
                 make()
 
