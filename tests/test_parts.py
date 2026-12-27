@@ -8,7 +8,7 @@ ARGUMENTS = {"xh_pair": (2,)}
 
 
 def parts():
-    for name in model_parts.__all__:
+    for name in set(model_parts.__all__) - {"joints"}:
         module = getattr(model_parts, name)
         for part, function in inspect.getmembers(module, inspect.isfunction):
             if function.__module__ == module.__name__:

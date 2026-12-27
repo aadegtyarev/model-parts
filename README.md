@@ -14,9 +14,24 @@ from model_parts.connectors import xh_pair
 
 Крепёж и подшипники здесь не повторяются: они есть в [bd_warehouse](https://github.com/gumyr/bd_warehouse).
 
+## Соединения печатных деталей
+
+`model_parts.joints` строит обе половины соединения из одних размеров, чтобы зазор не забыли с одной стороны: штифт с гнездом, бортик крышки, вкладыш с карманом, кнопка, ось петли, стойка под саморез.
+
+```python
+from build123d import Pos
+from model_parts.joints import pin
+
+peg = pin(4, 6, gap=0.4)          # Ø4, длина 6, зазор 0,4 на сторону
+lid = lid + Pos(10, 10, 5) * peg.part
+box = box - Pos(10, 10, 5) * peg.cut
+```
+
+Зазор берите не меньше `required_mm` из ответа `agent3d check`. **Соединения ещё не печатали:** начните с пробы. Идея и часть размеров взяты из [Amagine3D](https://github.com/amagine-ai/Amagine3D) (Apache 2.0).
+
 ## Насколько верить размерам
 
-Описание детали начинается с надёжности: `[обмер]`, `[паспорт]`, `[чертёж продавца]`, `[типовой модуль]` или `[принято]`. Что они значат, сказано в `model_parts/__init__.py`. **Ни одна деталь пока не измерена**, поэтому в [model-assembly-checker](https://github.com/aadegtyarev/model-assembly-checker) объявляйте их так:
+Описание детали начинается с надёжности: `[обмер]`, `[паспорт]`, `[чертёж продавца]`, `[типовой модуль]` или `[принято]`. Что они значат, сказано в `model_parts/__init__.py`. **Ни одна деталь пока не измерена**, поэтому в [agent3d](https://github.com/aadegtyarev/agent3d) объявляйте их так:
 
 ```python
 Body(material="bought_generic", made="bought", measured=False)

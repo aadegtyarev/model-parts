@@ -7,7 +7,10 @@
 [чертёж продавца] рисунок со страницы продавца;
 [типовой модуль] размер из каталога или объявления, у других продавцов бывает на 1–2 мм другим;
 [принято] источника нет, размер взят с запасом или по фото.
-"""
-from . import actuators, boards, connectors, power
 
-__all__ = ["actuators", "boards", "connectors", "power"]
+Соединения печатных деталей (штифт, петля, стойка под саморез) — в joints: это не
+покупные детали, размеры задаёте вы.
+"""
+from . import actuators, boards, connectors, joints, power
+
+__all__ = ["actuators", "boards", "connectors", "joints", "power"]
